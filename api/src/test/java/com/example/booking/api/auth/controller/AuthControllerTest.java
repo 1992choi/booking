@@ -1,5 +1,7 @@
 package com.example.booking.api.auth.controller;
 
+import com.example.booking.api.assistant.AssistantService;
+import com.example.booking.api.TestcontainersConfiguration;
 import com.example.booking.api.auth.dto.LoginRequest;
 import com.example.booking.api.auth.dto.RefreshRequest;
 import com.example.booking.api.auth.dto.SignupRequest;
@@ -11,6 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -30,6 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@Import(TestcontainersConfiguration.class)
 @Transactional
 class AuthControllerTest {
 
@@ -41,6 +45,9 @@ class AuthControllerTest {
 
     @Autowired
     PasswordEncoder passwordEncoder;
+
+    @MockitoBean
+    AssistantService assistantService;
 
     @MockitoBean
     KafkaTemplate<String, Object> kafkaTemplate;

@@ -1,5 +1,7 @@
 package com.example.booking.api.auth.controller;
 
+import com.example.booking.api.assistant.AssistantService;
+import com.example.booking.api.TestcontainersConfiguration;
 import com.example.booking.api.auth.dto.LoginRequest;
 import com.example.booking.api.auth.dto.SignupRequest;
 import com.example.booking.core.audit.AuditLog;
@@ -8,6 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -30,6 +33,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@Import(TestcontainersConfiguration.class)
 @Transactional
 class AuthAuditTest {
 
@@ -47,6 +51,9 @@ class AuthAuditTest {
 
     @Autowired
     MongoTemplate mongoTemplate;
+
+    @MockitoBean
+    AssistantService assistantService;
 
     @MockitoBean
     KafkaTemplate<String, Object> kafkaTemplate;
