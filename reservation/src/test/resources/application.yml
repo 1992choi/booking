@@ -9,8 +9,6 @@ spring:
     show-sql: false
   flyway:
     baseline-on-migrate: true
-  mongodb:
-    uri: mongodb://localhost:27017/db_reservation_audit_test
 
 booking:
   jwt:
