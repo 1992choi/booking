@@ -16,6 +16,7 @@ dependencies {
     compileOnly 'io.jsonwebtoken:jjwt-api:0.12.6'
     compileOnly 'org.springframework.boot:spring-boot-starter-actuator'
     compileOnly 'org.springframework.boot:spring-boot-micrometer-observation'
+    implementation 'io.micrometer:micrometer-tracing'
     compileOnly 'io.micrometer:micrometer-tracing-bridge-otel'
     compileOnly 'io.opentelemetry:opentelemetry-exporter-otlp'
     compileOnly 'org.springframework.boot:spring-boot-starter-data-mongodb'
