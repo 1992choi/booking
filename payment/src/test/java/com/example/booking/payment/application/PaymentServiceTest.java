@@ -72,7 +72,7 @@ class PaymentServiceTest {
         LocalDateTime createdAtAfterCharge = afterCharge.getCreatedAt();
         assertThat(createdAtAfterCharge).isNotNull();
 
-        refundPaymentUseCase.refund(20L);
+        refundPaymentUseCase.refund(1L, 20L);
 
         PaymentJpaEntity afterRefund = paymentJpaRepository.findByReservationId(20L).orElseThrow();
         assertThat(afterRefund.getCreatedAt()).isEqualTo(createdAtAfterCharge);

@@ -1,6 +1,7 @@
 package com.example.booking.payment.application;
 
 import com.example.booking.core.error.BusinessException;
+import com.example.booking.core.error.CommonErrorCode;
 import com.example.booking.payment.application.event.PaymentCompletedDomainEvent;
 import com.example.booking.payment.application.event.PaymentFailedDomainEvent;
 import com.example.booking.payment.application.port.in.ChargePaymentCommand;
@@ -59,18 +60,20 @@ public class PaymentService implements ChargePaymentUseCase, RefundPaymentUseCas
 
     @Override
     @Transactional(readOnly = true)
-    public PaymentResponse getByReservationId(Long reservationId) {
+    public PaymentResponse getByReservationId(Long userId, Long reservationId) {
         Payment payment = loadPaymentPort.loadByReservationId(reservationId)
                 .orElseThrow(() -> new BusinessException(PaymentErrorCode.NOT_FOUND));
+        validateOwner(userId, payment);
 
         return PaymentResponse.from(payment);
     }
 
     @Override
     @Transactional
-    public PaymentResponse refund(Long reservationId) {
+    public PaymentResponse refund(Long userId, Long reservationId) {
         Payment payment = loadPaymentPort.loadByReservationId(reservationId)
                 .orElseThrow(() -> new BusinessException(PaymentErrorCode.NOT_FOUND));
+        validateOwner(userId, payment);
 
         try {
             payment.ensureRefundable();
@@ -90,6 +93,12 @@ public class PaymentService implements ChargePaymentUseCase, RefundPaymentUseCas
         log.info("환불 처리 paymentId={}, reservationId={}", payment.getId(), reservationId);
 
         return PaymentResponse.from(payment);
+    }
+
+    private void validateOwner(Long userId, Payment payment) {
+        if (!payment.getUserId().equals(userId)) {
+            throw new BusinessException(CommonErrorCode.FORBIDDEN);
+        }
     }
 
 }

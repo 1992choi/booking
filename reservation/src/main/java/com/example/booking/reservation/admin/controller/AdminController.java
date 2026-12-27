@@ -31,13 +31,15 @@ public class AdminController {
     }
 
     @PutMapping("/api/v1/admin/reservations/{reservationId}/confirm")
-    public AdminReservationResponse confirm(@PathVariable Long reservationId) {
-        return reservationService.confirm(reservationId);
+    public AdminReservationResponse confirm(@AuthenticationPrincipal AuthPrincipal principal,
+                                            @PathVariable Long reservationId) {
+        return reservationService.adminConfirm(principal.userId(), reservationId);
     }
 
     @PutMapping("/api/v1/admin/reservations/{reservationId}/cancel")
-    public AdminReservationResponse cancel(@PathVariable Long reservationId) {
-        return reservationService.adminCancel(reservationId);
+    public AdminReservationResponse cancel(@AuthenticationPrincipal AuthPrincipal principal,
+                                           @PathVariable Long reservationId) {
+        return reservationService.adminCancel(principal.userId(), reservationId);
     }
 
 }

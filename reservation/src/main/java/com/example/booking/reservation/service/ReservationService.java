@@ -2,6 +2,7 @@ package com.example.booking.reservation.service;
 
 import com.example.booking.core.audit.AuditService;
 import com.example.booking.core.error.BusinessException;
+import com.example.booking.core.error.CommonErrorCode;
 import com.example.booking.reservation.domain.Reservation;
 import com.example.booking.reservation.domain.ReservationRepository;
 import com.example.booking.reservation.domain.ReservationStatus;
@@ -161,8 +162,11 @@ public class ReservationService {
     }
 
     @Transactional(readOnly = true)
-    public ReservationResponse getById(Long reservationId) {
+    public ReservationResponse getById(Long userId, Long reservationId) {
         Reservation reservation = findOrThrow(reservationId);
+        if (!reservation.getUserId().equals(userId)) {
+            throw new BusinessException(CommonErrorCode.FORBIDDEN);
+        }
 
         return ReservationResponse.from(reservation);
     }
@@ -222,8 +226,17 @@ public class ReservationService {
     }
 
     @Transactional
-    public AdminReservationResponse adminCancel(Long reservationId) {
+    public AdminReservationResponse adminConfirm(Long userId, Long reservationId) {
+        validateMerchantAccess(userId, findOrThrow(reservationId));
+
+        return confirm(reservationId);
+    }
+
+    @Transactional
+    public AdminReservationResponse adminCancel(Long userId, Long reservationId) {
         Reservation reservation = findOrThrow(reservationId);
+        validateMerchantAccess(userId, reservation);
+
         reservation.cancel();
         eventPublisher.publishEvent(new ReservationCancelledDomainEvent(
                 reservationId, reservation.getUserId(), reservation.getAvailableTimeId()));
@@ -267,6 +280,16 @@ public class ReservationService {
             eventPublisher.publishEvent(new ReservationReminderDomainEvent(reservation.getId(), reservation.getUserId()));
         });
         log.info("예약 리마인더 대상 처리 count={}", targets.size());
+    }
+
+    private void validateMerchantAccess(Long userId, Reservation reservation) {
+        Resource resource = resourceRepository.findById(reservation.getResourceId())
+                .orElseThrow(() -> new BusinessException(ReservationErrorCode.RESOURCE_NOT_FOUND));
+        boolean hasMerchantAccess = merchantRepository.findAllByUserId(userId).stream()
+                .anyMatch(m -> m.getId().equals(resource.getMerchantId()));
+        if (!hasMerchantAccess) {
+            throw new BusinessException(CommonErrorCode.FORBIDDEN);
+        }
     }
 
     private Reservation findOrThrow(Long reservationId) {

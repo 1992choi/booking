@@ -39,8 +39,9 @@ public class ReservationController {
     }
 
     @GetMapping("/api/v1/reservations/{reservationId}")
-    public ReservationResponse getById(@PathVariable Long reservationId) {
-        return reservationService.getById(reservationId);
+    public ReservationResponse getById(@AuthenticationPrincipal AuthPrincipal principal,
+                                       @PathVariable Long reservationId) {
+        return reservationService.getById(principal.userId(), reservationId);
     }
 
     @GetMapping("/api/v1/reservations/me")

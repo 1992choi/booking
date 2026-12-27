@@ -33,6 +33,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
 import java.util.concurrent.atomic.AtomicLong;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -227,9 +228,43 @@ class AdminControllerTest {
                 .andExpect(jsonPath("$.code").value("RSV_004"));
     }
 
+    @Test
+    @DisplayName("다른 업체의 예약 확정 시 403을 반환하고 상태를 바꾸지 않는다")
+    void confirm_otherMerchant_forbidden() throws Exception {
+        Reservation reservation = createReservation(LocalDateTime.of(2026, 10, 3, 10, 0));
+        given(jwtVerifier.verify(any())).willReturn(new AuthPrincipal(userIdSeq.incrementAndGet(), Role.MERCHANT));
+
+        mockMvc.perform(put("/api/v1/admin/reservations/{id}/confirm", reservation.getId())
+                        .header("Authorization", "Bearer token"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("AUTH_002"));
+
+        assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.PENDING);
+    }
+
+    @Test
+    @DisplayName("다른 업체의 예약 취소(관리자) 시 403을 반환하고 상태를 바꾸지 않는다")
+    void cancel_otherMerchant_forbidden() throws Exception {
+        Reservation reservation = createReservation(LocalDateTime.of(2026, 10, 3, 10, 0));
+        given(jwtVerifier.verify(any())).willReturn(new AuthPrincipal(userIdSeq.incrementAndGet(), Role.MERCHANT));
+
+        mockMvc.perform(put("/api/v1/admin/reservations/{id}/cancel", reservation.getId())
+                        .header("Authorization", "Bearer token"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("AUTH_002"));
+
+        assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.PENDING);
+    }
+
     private Reservation createReservation(LocalDateTime start) {
+        Merchant merchant = merchantRepository.save(Merchant.builder()
+                .userId(userIdSeq.get())
+                .name("테스트 가맹점")
+                .phone("010-0000-0000")
+                .type(MerchantType.PENSION)
+                .build());
         Resource resource = resourceRepository.save(Resource.builder()
-                .merchantId(1L).name("별채 A").description("").price(150000L).maxCapacity(2).build());
+                .merchantId(merchant.getId()).name("별채 A").description("").price(150000L).maxCapacity(2).build());
         AvailableTime slot = availableTimeRepository.save(AvailableTime.builder()
                 .resourceId(resource.getId())
                 .startTime(start)

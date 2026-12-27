@@ -239,6 +239,25 @@ class ReservationControllerTest {
     }
 
     @Test
+    @DisplayName("다른 사용자의 예약 상세 조회 시 403 반환")
+    void getById_otherUser_forbidden() throws Exception {
+        CreateReservationRequest request = new CreateReservationRequest(resource.getId(), List.of(slot.getId()), 1);
+        String response = mockMvc.perform(post("/api/v1/reservations")
+                        .header("Authorization", "Bearer test-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Long reservationId = objectMapper.readTree(response).get(0).get("id").asLong();
+        given(jwtVerifier.verify(any())).willReturn(new AuthPrincipal(2L, Role.USER));
+
+        mockMvc.perform(get("/api/v1/reservations/{id}", reservationId)
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("AUTH_002"));
+    }
+
+    @Test
     @DisplayName("존재하지 않는 예약 조회 시 404 반환")
     void getById_notFound() throws Exception {
         mockMvc.perform(get("/api/v1/reservations/{id}", 9999L)

@@ -645,6 +645,8 @@ Response 200:
 }
 ```
 
+> 예약한 본인만 조회할 수 있다. 아니면 403 AUTH_002.
+>
 > 결제 정보가 함께 필요하면 클라이언트가 `/payments/{reservationId}` 를 별도 호출. 서비스 간 합성을 reservation 에서 하지 않음 (BFF 또는 클라이언트 책임).
 
 ### 내 예약 목록
@@ -710,6 +712,8 @@ Response 200:
 }
 ```
 
+> 결제한 본인만 조회할 수 있다. 아니면 403 AUTH_002.
+
 ### 환불 요청
 ```
 POST /api/v1/payments/{reservationId}/refund
@@ -730,6 +734,8 @@ Error 409 (status 가 COMPLETED 가 아닐 때):
   "detail": "환불 가능 상태가 아닙니다."
 }
 ```
+
+> 결제한 본인만 환불할 수 있다. 아니면 403 AUTH_002.
 
 ---
 
@@ -883,6 +889,7 @@ Response 200:
 ```
 
 > 두 엔드포인트 모두 `AdminReservationResponse`를 반환한다(위 "업체별 예약 목록 조회"와 동일한 DTO).
+> 본인이 소유한 업체의 예약만 처리할 수 있다. 아니면 403 AUTH_002.
 
 ---
 

@@ -22,8 +22,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -188,4 +191,43 @@ class PaymentControllerTest {
                 .andExpect(jsonPath("$.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.paidAt").isEmpty());
     }
+
+    @Test
+    @DisplayName("다른 사용자의 결제 조회 시 403 반환")
+    void getByReservationId_otherUser_forbidden() throws Exception {
+        paymentJpaRepository.save(PaymentJpaEntity.builder()
+                .reservationId(6L)
+                .userId(2L)
+                .amount(100000L)
+                .status(PaymentStatus.COMPLETED)
+                .pgTransactionId("PG-TEST-001")
+                .build());
+
+        mockMvc.perform(get("/api/v1/payments/{reservationId}", 6L)
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("AUTH_002"));
+    }
+
+    @Test
+    @DisplayName("다른 사용자의 결제 환불 시 403 반환")
+    void refund_otherUser_forbidden() throws Exception {
+        paymentJpaRepository.save(PaymentJpaEntity.builder()
+                .reservationId(7L)
+                .userId(2L)
+                .amount(100000L)
+                .status(PaymentStatus.COMPLETED)
+                .pgTransactionId("PG-TEST-001")
+                .build());
+
+        mockMvc.perform(post("/api/v1/payments/{reservationId}/refund", 7L)
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("AUTH_002"));
+
+        verify(pgClientPort, never()).cancel(any());
+        assertThat(paymentJpaRepository.findByReservationId(7L).orElseThrow().getStatus())
+                .isEqualTo(PaymentStatus.COMPLETED);
+    }
+
 }
