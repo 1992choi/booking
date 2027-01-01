@@ -15,9 +15,12 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.time.LocalDateTime;
 
+// 변경된 컬럼만 UPDATE — 리마인더 처리(reminderSentAt)가 동시에 취소된 예약의 status를 이전 값으로 덮어쓰지 않도록 한다.
+@DynamicUpdate
 @Entity
 @Table(name = "reservations", indexes = {
         @Index(name = "idx_reservation_resource_time", columnList = "resource_id, start_time, end_time"),
@@ -65,6 +68,10 @@ public class Reservation extends BaseEntity {
 
     public void cancel() {
         this.status = ReservationStatus.CANCELLED;
+    }
+
+    public boolean isCancelled() {
+        return status == ReservationStatus.CANCELLED;
     }
 
     public void confirm() {

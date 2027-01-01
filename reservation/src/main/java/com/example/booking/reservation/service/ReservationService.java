@@ -219,17 +219,27 @@ public class ReservationService {
     }
 
     @Transactional
-    public AdminReservationResponse confirm(Long reservationId) {
-        Reservation reservation = findOrThrow(reservationId);
+    public void confirm(Long reservationId) {
+        Reservation reservation = findForUpdateOrThrow(reservationId);
+        if (reservation.isCancelled()) {
+            log.warn("취소된 예약의 결제 완료 수신 — 확정하지 않음, 환불 필요 reservationId={}", reservationId);
+            return;
+        }
+
         reservation.confirm();
-        return toAdminResponse(ReservationResponse.from(reservation));
     }
 
     @Transactional
     public AdminReservationResponse adminConfirm(Long userId, Long reservationId) {
-        validateMerchantAccess(userId, findOrThrow(reservationId));
+        Reservation reservation = findForUpdateOrThrow(reservationId);
+        validateMerchantAccess(userId, reservation);
+        if (reservation.isCancelled()) {
+            throw new BusinessException(ReservationErrorCode.ALREADY_CANCELLED);
+        }
 
-        return confirm(reservationId);
+        reservation.confirm();
+
+        return toAdminResponse(ReservationResponse.from(reservation));
     }
 
     @Transactional
@@ -290,6 +300,12 @@ public class ReservationService {
         if (!hasMerchantAccess) {
             throw new BusinessException(CommonErrorCode.FORBIDDEN);
         }
+    }
+
+    // 확정은 취소·만료와 겹칠 수 있어 행 락을 잡고 최신 상태를 읽는다.
+    private Reservation findForUpdateOrThrow(Long reservationId) {
+        return reservationRepository.findByIdForUpdate(reservationId)
+                .orElseThrow(() -> new BusinessException(ReservationErrorCode.NOT_FOUND));
     }
 
     private Reservation findOrThrow(Long reservationId) {

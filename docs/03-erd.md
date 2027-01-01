@@ -259,6 +259,8 @@ PENDING → CANCELLED             (batch: booking.batch.pending-expiry-minutes �
 PENDING/CONFIRMED → CANCELLED   (사용자/관리자 취소 요청 시 — `Reservation.cancel()`에 상태 가드 없음, PENDING도 바로 취소 가능)
 ```
 
+> `CANCELLED`는 최종 상태다. 취소·만료된 예약은 `payment.completed`가 늦게 도착해도 확정하지 않으며(결제는 남으므로 환불 필요), 수동 확정은 409 RSV_009로 거절한다.
+
 > `findOverlapping()`은 `CANCELLED`가 아닌 모든 예약(PENDING 포함)의 `head_count`를 점유량으로 합산한다 — 결제 대기 중인 PENDING도 정원을 차지한다(오버셀링 방지 목적). 자세한 동작은 `06-2-module-reservation.md` 참고.
 
 ### Payment Status

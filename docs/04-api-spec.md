@@ -66,6 +66,7 @@ http://localhost/api/v1   (로컬: ALB 없이 각 포트 직접)
 | RSV_006 | 404 | 업체 없음 | reservation |
 | RSV_007 | 404 | 예약 대상 없음 | reservation |
 | RSV_008 | 404 | 가능 시간 없음 | reservation |
+| RSV_009 | 409 | 이미 취소된 예약 | reservation |
 | PAY_001 | 422 | 결제 실패 (비즈니스 결과) | payment |
 | PAY_002 | 409 | 환불 불가 상태 | payment |
 | PAY_003 | 404 | 결제 내역 없음 | payment |
@@ -890,6 +891,7 @@ Response 200:
 
 > 두 엔드포인트 모두 `AdminReservationResponse`를 반환한다(위 "업체별 예약 목록 조회"와 동일한 DTO).
 > 본인이 소유한 업체의 예약만 처리할 수 있다. 아니면 403 AUTH_002.
+> 이미 취소된 예약은 확정할 수 없다. 409 RSV_009.
 
 ---
 

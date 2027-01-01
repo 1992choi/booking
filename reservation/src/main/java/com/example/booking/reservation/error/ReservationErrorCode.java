@@ -16,7 +16,8 @@ public enum ReservationErrorCode implements ErrorCode {
     NOT_MY_RESERVATION(HttpStatus.FORBIDDEN, "RSV_005", "본인 예약만 취소할 수 있습니다."),
     MERCHANT_NOT_FOUND(HttpStatus.NOT_FOUND, "RSV_006", "업체를 찾을 수 없습니다."),
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "RSV_007", "예약 대상을 찾을 수 없습니다."),
-    AVAILABLE_TIME_NOT_FOUND(HttpStatus.NOT_FOUND, "RSV_008", "이용 가능 시간을 찾을 수 없습니다.");
+    AVAILABLE_TIME_NOT_FOUND(HttpStatus.NOT_FOUND, "RSV_008", "이용 가능 시간을 찾을 수 없습니다."),
+    ALREADY_CANCELLED(HttpStatus.CONFLICT, "RSV_009", "이미 취소된 예약입니다.");
 
     private final HttpStatus status;
     private final String code;

@@ -215,6 +215,7 @@ GET /api/v1/resources/*/available-times         → permitAll
 | RSV_006 | 404 | 업체 없음 |
 | RSV_007 | 404 | 예약 대상 없음 |
 | RSV_008 | 404 | 가능 시간 없음 |
+| RSV_009 | 409 | 이미 취소된 예약 (수동 확정 불가) |
 
 ---
 
@@ -230,7 +231,7 @@ GET /api/v1/resources/*/available-times         → permitAll
 ### consume
 | 토픽 | 처리 |
 |------|------|
-| payment.completed | 예약 상태 → CONFIRMED |
+| payment.completed | 예약 상태 → CONFIRMED (이미 CANCELLED면 확정하지 않고 경고 로그만 남김) |
 | payment.failed | 예약 상태 → CANCELLED, reservation.cancelled 이벤트 발행 |
 | user.created | `UserSync` 로컬 사본 INSERT |
 | user.updated | `UserSync` 로컬 사본 UPDATE (존재할 때만) |

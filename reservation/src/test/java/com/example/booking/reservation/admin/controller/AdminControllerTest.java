@@ -256,6 +256,19 @@ class AdminControllerTest {
         assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.PENDING);
     }
 
+    @Test
+    @DisplayName("이미 취소된 예약 확정 시 409 반환")
+    void confirm_cancelled_conflict() throws Exception {
+        Reservation reservation = createReservation(LocalDateTime.of(2026, 10, 4, 10, 0));
+        reservation.cancel();
+        reservationRepository.flush();
+
+        mockMvc.perform(put("/api/v1/admin/reservations/{id}/confirm", reservation.getId())
+                        .header("Authorization", "Bearer token"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("RSV_009"));
+    }
+
     private Reservation createReservation(LocalDateTime start) {
         Merchant merchant = merchantRepository.save(Merchant.builder()
                 .userId(userIdSeq.get())
